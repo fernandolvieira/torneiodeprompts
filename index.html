@@ -361,6 +361,7 @@
         <div style="display:flex; gap:10px; flex-wrap:wrap;">
           <button id="btn-sortear" class="btn-yellow" onclick="profSortear()">🎲 1. Sortear Chaveamento</button>
           <button id="btn-iniciar" class="btn-green" onclick="profIniciarTorneio()" disabled>⚡ 2. Iniciar Torneio</button>
+          <button id="btn-avancar-fase" class="btn-magenta" onclick="profAvancarFase()" disabled>⏭️ 3. Avançar Fase</button>
         </div>
       </div>
     </div>
@@ -376,7 +377,7 @@
 <div id="toast" class="toast hidden"></div>
 
 <script>
-  const API_URL = 'https://script.google.com/macros/s/AKfycbzhPWcBRvVYgu1i0Dipw7hgtNKzVGfVmMoxivOqOnpRLh0WA59k89YkCaHw4sfuiM1J8w/exec';
+  const API_URL = 'https://script.google.com/macros/s/AKfycbxUlopE6qLDiNOv9d_KrbS0Ls4LcX3nruB8aC5qjlcifVZJSX37nS_hABu_exPS6ALXNw/exec';
 
   let STATE = null;
   let SERVER_OFFSET_MS = 0;
@@ -542,7 +543,21 @@
     const res = await apiCall({ action: 'iniciarTorneio', senhaProf });
     btn.disabled = false;
     if (!res.ok) return toast('ERR // ' + res.error);
-    toast(`⚡ TORNEIO INICIADO! ${res.iniciadas} partida(s) liberada(s).`);
+    toast(`⚡ FASE 1 INICIADA! ${res.iniciadas} partida(s) liberada(s).`);
+  }
+
+  async function profAvancarFase() {
+    const senhaProf = document.getElementById('prof-senha').value;
+    const btn = document.getElementById('btn-avancar-fase');
+    btn.disabled = true;
+    const res = await apiCall({ action: 'avancarFase', senhaProf });
+    btn.disabled = false;
+    if (!res.ok) return toast('ERR // ' + res.error);
+    if (res.finalizado) {
+      toast('🏆 TORNEIO FINALIZADO! Campeão definido!');
+    } else {
+      toast(`⏭️ FASE ${res.fase_atual} INICIADA! ${res.iniciadas} partida(s) liberada(s).`);
+    }
   }
 
   async function profEncerrarRodada(idPartida) {
@@ -584,7 +599,7 @@
     const statusMap = {
       LOBBY: `LOBBY ABERTO // CÓDIGO: ${sala.codigo_sala}`,
       SORTEADO: `CHAVEAMENTO SORTEADO // AGUARDANDO START DO PROFESSOR`,
-      EM_ANDAMENTO: `TORNEIO ATIVO // MELHOR DE 3 RODADAS`,
+      EM_ANDAMENTO: `TORNEIO ATIVO // FASE ${sala.fase_atual || 1} — MELHOR DE 3`,
       FINALIZADO: `TORNEIO FINALIZADO // CAMPEÃO DEFINIDO`
     };
     document.getElementById('hdr-status').textContent = statusMap[sala.status] || sala.status;
@@ -621,10 +636,10 @@
         if (pronta) {
           const advId = pronta.id_dupla_a === MINHA_DUPLA.id_dupla ? pronta.id_dupla_b : pronta.id_dupla_a;
           document.getElementById('wait-msg').textContent =
-            `⚔️ SEU CONFRONTO: ${duplaNoBanco.nome_dupla} VS ${nomeDuplaPorId(advId)} — Aguardando o professor clicar em "Iniciar Torneio"...`;
+            `⚔️ SEU CONFRONTO: ${duplaNoBanco.nome_dupla} VS ${nomeDuplaPorId(advId)} — Aguardando o professor iniciar...`;
         } else {
           document.getElementById('wait-msg').textContent =
-            '⚡ AVANÇO DIRETO (BYE)! Vocês já estão classificados para a próxima fase. Aguardando adversário...';
+            '⚡ AVANÇO DIRETO (BYE)! Vocês já estão na próxima fase. Aguardando o professor avançar a fase...';
         }
       }
       return;
@@ -683,7 +698,7 @@
       document.getElementById('sf-desc').textContent = 'Boa participação! Acompanhe os duelos restantes no chaveamento ao vivo.';
     } else {
       document.getElementById('sf-titulo').textContent = '⚡ CLASSIFICADOS PARA A PRÓXIMA FASE!';
-      document.getElementById('sf-desc').textContent = 'Aguardando a definição da dupla adversária na chave paralela...';
+      document.getElementById('sf-desc').textContent = 'Aguardando o professor clicar em "Avançar Fase" para liberar o próximo duelo...';
     }
   }
 
@@ -719,9 +734,11 @@
   function renderProfessor() {
     document.getElementById('prof-codigo').textContent = STATE.sala.codigo_sala || '----';
     const duplas = STATE.duplas || [];
-    document.getElementById('prof-qtd-duplas').textContent = `${duplas.length} DUPLA(S) CONECTADA(S)`;
+    document.getElementById('prof-qtd-duplas').textContent =
+      `${duplas.length} DUPLA(S) CONECTADA(S) // FASE ATUAL: ${STATE.sala.fase_atual || 1}`;
 
     document.getElementById('btn-iniciar').disabled = (STATE.sala.status !== 'SORTEADO');
+    document.getElementById('btn-avancar-fase').disabled = (STATE.sala.status !== 'EM_ANDAMENTO');
 
     document.getElementById('prof-lista-duplas').innerHTML = duplas.length
       ? duplas.map(d => `<div class="list-item"><span><strong>${d.nome_dupla}</strong> — ${d.integrantes}</span><span class="badge b-cyan">${d.status}</span></div>`).join('')
