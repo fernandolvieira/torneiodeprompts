@@ -503,7 +503,11 @@
     btn.textContent = '🚀 Transmitir Prompt';
     if (!res.ok) return toast('ERR // ' + res.error);
     localStorage.removeItem(getChaveRascunho(partida));
-    toast(res.duplicado ? 'INFO // ENVIO JÁ REGISTRADO.' : 'OK // PROMPT AVALIADO!');
+    if (res.avaliacao) {
+      toast(`SCORE: ${res.avaliacao.nota}/100 — ${res.avaliacao.feedback}`);
+    } else {
+      toast(res.duplicado ? 'INFO // ENVIO JÁ REGISTRADO.' : 'OK // PROMPT AVALIADO!');
+    }
     renderTudo();
   }
 
@@ -528,7 +532,7 @@
     });
     btn.disabled = false;
     if (!res.ok) return toast('ERR // ' + res.error);
-    toast('🎲 CHAVEAMENTO SORTEADO! Clique em "Iniciar Torneio" quando estiver pronto.');
+    toast('🎲 CHAVEAMENTO SORTEADO! Clique em "2. Iniciar Torneio".');
   }
 
   async function profIniciarTorneio() {
@@ -552,6 +556,7 @@
   function nomeDuplaPorId(id) {
     if (!id) return 'A DEFINIR';
     if (id === 'BYE') return '— [AVANÇO AUTOMÁTICO]';
+    if (id === 'SOLO') return '🤖 CYBER-BOSS (META 60+)';
     const d = (STATE.duplas || []).find(x => x.id_dupla === id);
     return d ? d.nome_dupla : id;
   }
@@ -631,7 +636,7 @@
       document.getElementById('ar-dupla-a').textContent = nomeDuplaPorId(partida.id_dupla_a);
       document.getElementById('ar-dupla-b').textContent = nomeDuplaPorId(partida.id_dupla_b);
       document.getElementById('ar-placar').textContent = `${partida.placar_a} x ${partida.placar_b}`;
-      document.getElementById('ar-fase-badge').textContent = `FASE ${partida.fase}`;
+      document.getElementById('ar-fase-badge').textContent = partida.id_dupla_b === 'SOLO' ? '🏆 FINAL SOLO' : `FASE ${partida.fase}`;
       document.getElementById('ar-rodada-badge').textContent = `RODADA ${partida.rodada_atual}/3`;
 
       const desafios = JSON.parse(partida.desafios_json || '[]');
