@@ -341,7 +341,7 @@
       <div class="card">
         <h2>1. Configurar Nova Sala</h2>
         <label>Chave de Acesso (Professor)</label>
-        <input id="prof-senha" type="password" value="prof123" />
+        <input id="prof-senha" type="password" placeholder="Digite a senha do Apps Script" autocomplete="off" />
         <label>Turma Alvo (BNCC)</label>
         <select id="prof-turma">
           <option value="6">6º Ano — Ensino Fundamental</option>
@@ -376,7 +376,7 @@
 <div id="toast" class="toast hidden"></div>
 
 <script>
-  const API_URL = 'https://script.google.com/macros/s/AKfycbyQKNLdS17nyk9pKdb-q84oFWt33pCYh4Qj_at2vqZV3rMZC9oBtRGFbE23kcRnRnQ1xw/exec';
+  const API_URL = 'https://script.google.com/macros/s/AKfycbzhPWcBRvVYgu1i0Dipw7hgtNKzVGfVmMoxivOqOnpRLh0WA59k89YkCaHw4sfuiM1J8w/exec';
 
   let STATE = null;
   let SERVER_OFFSET_MS = 0;
