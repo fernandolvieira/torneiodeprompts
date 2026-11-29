@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Duelo de Prompts — Torneio BNCC</title>
+  <script src="desafios-bncc.js"></script>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-2: #273549;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --accent: #8b5cf6;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; padding: 16px; line-height: 1.5; }
+    .container { max-width: 1100px; margin: 0 auto; }
+
+    header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 12px; padding: 16px 20px; background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; margin-bottom: 20px;
+    }
+    header h1 { font-size: 1.4rem; display: flex; align-items: center; gap: 10px; }
+    .badge {
+      display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 0.78rem;
+      font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;
+    }
+    .b-blue { background: rgba(59,130,246,.2); color: #60a5fa; border: 1px solid rgba(59,130,246,.4); }
+    .b-green { background: rgba(16,185,129,.2); color: #34d399; border: 1px solid rgba(16,185,129,.4); }
+    .b-yellow { background: rgba(245,158,11,.2); color: #fbbf24; border: 1px solid rgba(245,158,11,.4); }
+    .b-red { background: rgba(239,68,68,.2); color: #f87171; border: 1px solid rgba(239,68,68,.4); }
+    .b-purple { background: rgba(139,92,246,.2); color: #c084fc; border: 1px solid rgba(139,92,246,.4); }
+
+    .nav-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+    button, .btn {
+      background: var(--primary); color: #fff; border: none; padding: 10px 16px;
+      border-radius: 10px; font-weight: 600; cursor: pointer; font-size: 0.92rem;
+      transition: .15s;
+    }
+    button:hover:not(:disabled) { background: var(--primary-hover); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-ghost { background: var(--card-2); border: 1px solid var(--border); }
+    .btn-ghost:hover:not(:disabled) { background: #334155; }
+    .btn-success { background: var(--success); }
+    .btn-success:hover:not(:disabled) { background: #059669; }
+    .btn-danger { background: var(--danger); }
+    .btn-danger:hover:not(:disabled) { background: #dc2626; }
+    .btn-sm { padding: 6px 12px; font-size: 0.82rem; }
+
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 20px; margin-bottom: 18px;
+    }
+    .card h2 { font-size: 1.15rem; margin-bottom: 12px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+
+    label { display: block; font-size: 0.85rem; color: var(--muted); margin: 10px 0 4px; }
+    input, select, textarea {
+      width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border);
+      border-radius: 10px; padding: 10px 12px; font-size: 0.95rem;
+    }
+    textarea { min-height: 150px; resize: vertical; line-height: 1.5; }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primary); }
+
+    .hidden { display: none !important; }
+    .muted { color: var(--muted); font-size: 0.9rem; }
+    .pin-box {
+      font-size: 2rem; font-weight: 800; letter-spacing: 6px; color: var(--warning);
+      background: rgba(245,158,11,.1); border: 2px dashed var(--warning);
+      padding: 12px 24px; border-radius: 12px; display: inline-block; margin: 10px 0;
+    }
+
+    /* Arena */
+    .scoreboard {
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+      background: var(--card-2); padding: 14px 18px; border-radius: 12px; margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    .team-score { font-size: 1.05rem; font-weight: 700; }
+    .score-num { font-size: 1.6rem; color: var(--primary); margin: 0 8px; }
+    .timer {
+      font-size: 1.5rem; font-weight: 800; font-variant-numeric: tabular-nums;
+      padding: 6px 14px; border-radius: 10px; background: var(--bg); border: 1px solid var(--border);
+    }
+    .timer.urgent { color: var(--danger); border-color: var(--danger); animation: pulse 1s infinite; }
+    @keyframes pulse { 50% { opacity: 0.6; } }
+
+    .challenge-box {
+      background: linear-gradient(135deg, rgba(59,130,246,.12), rgba(139,92,246,.12));
+      border: 1px solid rgba(139,92,246,.4); border-radius: 12px; padding: 16px; margin-bottom: 16px;
+    }
+    .challenge-meta { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+    .challenge-box h3 { font-size: 1.2rem; margin-bottom: 6px; }
+
+    /* Chaveamento */
+    .bracket-wrap { display: flex; gap: 20px; overflow-x: auto; padding-bottom: 12px; }
+    .bracket-col { min-width: 260px; flex: 1; }
+    .bracket-col h3 { text-align: center; margin-bottom: 12px; color: var(--muted); font-size: 0.95rem; text-transform: uppercase; }
+    .match-card {
+      background: var(--card-2); border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px 12px; margin-bottom: 12px;
+    }
+    .match-card.active { border-color: var(--primary); }
+    .match-row { display: flex; justify-content: space-between; padding: 4px 0; font-size: 0.9rem; }
+    .match-row.winner { color: var(--success); font-weight: 700; }
+
+    .toast {
+      position: fixed; bottom: 20px; right: 20px; background: var(--card-2);
+      border: 1px solid var(--primary); color: var(--text); padding: 12px 18px;
+      border-radius: 10px; box-shadow: 0 10px 25px rgba(0,0,0,.4); z-index: 999; max-width: 340px;
+    }
+    .list-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 10px 12px; background: var(--card-2); border-radius: 8px; margin-bottom: 8px;
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div>
+      <h1>⚡ Duelo de Prompts <span id="hdr-turma" class="badge b-blue">Carregando...</span></h1>
+      <div class="muted" id="hdr-status">Conectando ao servidor...</div>
+    </div>
+    <div class="nav-tabs">
+      <button class="btn-ghost btn-sm" onclick="trocarAba('aluno')">🎮 Arena do Aluno</button>
+      <button class="btn-ghost btn-sm" onclick="trocarAba('chaveamento')">🏆 Chaveamento</button>
+      <button class="btn-ghost btn-sm" onclick="trocarAba('prof')">👨‍🏫 Professor</button>
+    </div>
+  </header>
+
+  <!-- ==================== ABA ALUNO ==================== -->
+  <section id="sec-aluno">
+    <!-- 1. Entrada / Reconexão -->
+    <div id="view-login" class="grid-2">
+      <div class="card">
+        <h2>Entrar no Lobby</h2>
+        <p class="muted">Digite o código projetado pelo professor e cadastre sua dupla.</p>
+        <label>Código da Sala (4 dígitos)</label>
+        <input id="in-codigo" placeholder="Ex: 4821" maxlength="6" />
+        <label>Nome da Dupla</label>
+        <input id="in-nome-dupla" placeholder="Ex: Prompt Masters" maxlength="40" />
+        <label>Integrantes</label>
+        <input id="in-integrantes" placeholder="Ex: Ana e Lucas" maxlength="80" />
+        <br><br>
+        <button id="btn-entrar" onclick="entrarLobby()">Entrar no Torneio</button>
+      </div>
+
+      <div class="card">
+        <h2>Reconectar Dupla</h2>
+        <p class="muted">Fechou a aba sem querer ou trocou de computador? Use o PIN da sua dupla.</p>
+        <label>PIN da Dupla (4 dígitos)</label>
+        <input id="in-pin" placeholder="Ex: 7392" maxlength="6" />
+        <br><br>
+        <button class="btn-ghost" onclick="reconectarPorPin()">Recuperar Minha Partida</button>
+      </div>
+    </div>
+
+    <!-- 2. Aguardando início no Lobby -->
+    <div id="view-lobby-wait" class="card hidden" style="text-align:center;">
+      <span class="badge b-green">Inscrito no Lobby</span>
+      <h2 id="wait-nome" style="margin-top:10px;"></h2>
+      <p class="muted">Anote seu PIN de segurança caso feche o navegador:</p>
+      <div class="pin-box" id="wait-pin">0000</div>
+      <p class="muted">Aguardando o professor sortear o chaveamento e iniciar o torneio...</p>
+      <div style="margin-top:16px;">
+        <button class="btn-ghost btn-sm" onclick="sairSessao()">Sair desta dupla</button>
+      </div>
+    </div>
+
+    <!-- 3. Arena de Duelo -->
+    <div id="view-arena" class="hidden">
+      <div class="scoreboard">
+        <div class="team-score">
+          <span id="ar-dupla-a">Dupla A</span>
+          <span class="score-num" id="ar-placar">0 x 0</span>
+          <span id="ar-dupla-b">Dupla B</span>
+        </div>
+        <div>
+          <span id="ar-fase-badge" class="badge b-purple">Fase 1</span>
+          <span id="ar-rodada-badge" class="badge b-blue">Rodada 1/3</span>
+        </div>
+        <div class="timer" id="ar-timer">05:00</div>
+      </div>
+
+      <div id="ar-desafio-card" class="challenge-box">
+        <div class="challenge-meta">
+          <span id="ar-materia" class="badge b-blue">Matéria</span>
+          <span id="ar-bncc" class="badge b-purple">BNCC</span>
+          <span id="ar-nivel" class="badge b-green">Nível</span>
+        </div>
+        <h3 id="ar-titulo">Carregando desafio...</h3>
+        <p id="ar-problema"></p>
+      </div>
+
+      <div id="ar-form-box" class="card">
+        <h2>Escreva seu Prompt</h2>
+        <p class="muted">Capriche no papel da IA, contexto, restrições e formato de saída. Seu rascunho é salvo automaticamente.</p>
+        <textarea id="ar-prompt" placeholder="Ex: Aja como um especialista em..." oninput="salvarRascunhoLocal()"></textarea>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:10px; flex-wrap:wrap; gap:10px;">
+          <span class="muted" id="ar-draft-status">0 caracteres</span>
+          <button id="btn-enviar-prompt" class="btn-success" onclick="enviarPrompt()">🚀 Enviar Prompt para Avaliação</button>
+        </div>
+      </div>
+
+      <div id="ar-resultado-box" class="card hidden">
+        <h2>Resultado do seu Envio</h2>
+        <p style="font-size:1.8rem; font-weight:800; color:var(--success); margin:8px 0;" id="ar-nota-val">Nota: --/100</p>
+        <p id="ar-feedback-val" style="margin-bottom:10px;"></p>
+        <p class="muted" id="ar-aguardando-adv">⏳ Aguardando a dupla adversária enviar (ou o tempo acabar) para avançar a rodada...</p>
+      </div>
+    </div>
+
+    <!-- 4. Status Final / Aguardando próxima fase -->
+    <div id="view-status-final" class="card hidden" style="text-align:center;">
+      <h2 id="sf-titulo" style="font-size:1.6rem;"></h2>
+      <p id="sf-desc" class="muted" style="margin:10px 0 18px;"></p>
+      <button class="btn-ghost" onclick="trocarAba('chaveamento')">Ver Chaveamento Completo</button>
+    </div>
+  </section>
+
+  <!-- ==================== ABA CHAVEAMENTO ==================== -->
+  <section id="sec-chaveamento" class="hidden">
+    <div class="card">
+      <h2>🏆 Chaveamento ao Vivo</h2>
+      <div id="bracket-container" class="bracket-wrap">
+        <p class="muted">O chaveamento aparecerá aqui assim que o torneio iniciar.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== ABA PROFESSOR ==================== -->
+  <section id="sec-prof" class="hidden">
+    <div class="grid-2">
+      <div class="card">
+        <h2>1. Configurar Nova Sala</h2>
+        <label>Senha do Professor</label>
+        <input id="prof-senha" type="password" value="prof123" />
+        <label>Selecionar Turma (BNCC)</label>
+        <select id="prof-turma">
+          <option value="6">6º Ano — Ensino Fundamental</option>
+          <option value="7">7º Ano — Ensino Fundamental</option>
+          <option value="8">8º Ano — Ensino Fundamental</option>
+          <option value="9">9º Ano — Ensino Fundamental</option>
+        </select>
+        <br><br>
+        <button onclick="profCriarSala()">Abrir Novo Lobby (Zera anterior)</button>
+      </div>
+
+      <div class="card">
+        <h2>2. Controle do Torneio</h2>
+        <p class="muted">Código atual da sala:</p>
+        <div class="pin-box" id="prof-codigo">----</div>
+        <p class="muted" id="prof-qtd-duplas">0 duplas no lobby</p>
+        <br>
+        <button id="btn-iniciar-torneio" class="btn-success" onclick="profIniciarTorneio()">🎲 Sortear Duplas e Iniciar Torneio</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Duplas Inscritas & Partidas em Andamento</h2>
+      <div id="prof-lista-duplas"></div>
+      <div id="prof-partidas-ativas" style="margin-top:16px;"></div>
+    </div>
+  </section>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<script>
+  // >>> COLE AQUI A URL DO SEU APP DA WEB DO GOOGLE APPS SCRIPT <<<
+  const API_URL = 'https://script.google.com/macros/s/AKfycbw4SUJVrt1m8dDuItMsZw9jGiQIg51gw0c63ThQfMV34gCfIHyV8IN8wUP4WBMfdgc8AA/exec';
+
+  let STATE = null;
+  let SERVER_OFFSET_MS = 0;
+  let MINHA_DUPLA = JSON.parse(localStorage.getItem('dp_dupla') || 'null');
+  let POLL_TIMER = null;
+  let CLOCK_TIMER = null;
+  let TIMEOUT_DISPARADO = {};
+
+  /* ==================== REDE COM RETRY AUTOMÁTICO ==================== */
+  async function apiCall(payload, tentativas = 3) {
+    for (let i = 1; i <= tentativas; i++) {
+      try {
+        const resp = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        const data = await resp.json();
+        if (data.state) atualizarEstadoLocal(data.state);
+        return data;
+      } catch (err) {
+        if (i === tentativas) return { ok: false, error: 'Falha de conexão. Verifique a internet e tente novamente.' };
+        await new Promise(r => setTimeout(r, 800 * i));
+      }
+    }
+  }
+
+  async function sincronizar() {
+    if (API_URL.includes('COLE_SUA_URL')) {
+      document.getElementById('hdr-status').textContent = '⚠️ Configure a API_URL no index.html';
+      return;
+    }
+    try {
+      const resp = await fetch(API_URL + '?action=getState&t=' + Date.now());
+      const data = await resp.json();
+      if (data.ok && data.state) atualizarEstadoLocal(data.state);
+    } catch (e) { /* silencioso no polling */ }
+  }
+
+  function atualizarEstadoLocal(newState) {
+    STATE = newState;
+    if (newState.server_now) SERVER_OFFSET_MS = newState.server_now - Date.now();
+    renderTudo();
+  }
+
+  /* ==================== NAVEGAÇÃO E TOAST ==================== */
+  function trocarAba(aba) {
+    ['aluno', 'chaveamento', 'prof'].forEach(a => {
+      document.getElementById('sec-' + a).classList.toggle('hidden', a !== aba);
+    });
+  }
+
+  function toast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.remove('hidden');
+    clearTimeout(el._t);
+    el._t = setTimeout(() => el.classList.add('hidden'), 4000);
+  }
+
+  /* ==================== AÇÕES DO ALUNO ==================== */
+  async function entrarLobby() {
+    const btn = document.getElementById('btn-entrar');
+    btn.disabled = true;
+    const res = await apiCall({
+      action: 'entrarLobby',
+      codigoSala: document.getElementById('in-codigo').value.trim(),
+      nomeDupla: document.getElementById('in-nome-dupla').value.trim(),
+      integrantes: document.getElementById('in-integrantes').value.trim()
+    });
+    btn.disabled = false;
+    if (!res.ok) return toast('❌ ' + res.error);
+    MINHA_DUPLA = res.dupla;
+    localStorage.setItem('dp_dupla', JSON.stringify(MINHA_DUPLA));
+    toast('✅ Dupla inscrita! Anote seu PIN: ' + MINHA_DUPLA.pin);
+    await sincronizar();
+  }
+
+  async function reconectarPorPin() {
+    const pin = document.getElementById('in-pin').value.trim();
+    if (!pin) return toast('Digite o PIN de 4 dígitos.');
+    const res = await apiCall({ action: 'reconectar', pin });
+    if (!res.ok) return toast('❌ ' + res.error);
+    MINHA_DUPLA = res.dupla;
+    localStorage.setItem('dp_dupla', JSON.stringify(MINHA_DUPLA));
+    toast('🔄 Sessão recuperada com sucesso!');
+    renderTudo();
+  }
+
+  function sairSessao() {
+    localStorage.removeItem('dp_dupla');
+    MINHA_DUPLA = null;
+    renderTudo();
+  }
+
+  function getChaveRascunho(partida) {
+    return `dp_draft_${partida.id_partida}_R${partida.rodada_atual}`;
+  }
+
+  function salvarRascunhoLocal() {
+    const partida = getMinhaPartidaAtiva();
+    const txt = document.getElementById('ar-prompt').value;
+    document.getElementById('ar-draft-status').textContent = `${txt.length} caracteres (rascunho salvo)`;
+    if (partida) localStorage.setItem(getChaveRascunho(partida), txt);
+  }
+
+  async function enviarPrompt() {
+    const partida = getMinhaPartidaAtiva();
+    if (!partida) return;
+    const texto = document.getElementById('ar-prompt').value.trim();
+    if (texto.length < 10) return toast('Escreva um prompt mais completo (mínimo 10 caracteres).');
+
+    const btn = document.getElementById('btn-enviar-prompt');
+    btn.disabled = true;
+    btn.textContent = '⏳ Avaliando com IA...';
+
+    const desafios = JSON.parse(partida.desafios_json || '[]');
+    const idDes = desafios[Number(partida.rodada_atual) - 1];
+    const objDes = buscarDesafioPorId(STATE.sala.turma, idDes);
+
+    const res = await apiCall({
+      action: 'enviarPrompt',
+      idPartida: partida.id_partida,
+      rodada: Number(partida.rodada_atual),
+      idDupla: MINHA_DUPLA.id_dupla,
+      promptTexto: texto,
+      desafioResumo: objDes ? `${objDes.titulo} (${objDes.materia} - ${objDes.bncc}): ${objDes.problema}` : '',
+      turma: STATE.sala.turma
+    });
+
+    btn.disabled = false;
+    btn.textContent = '🚀 Enviar Prompt para Avaliação';
+
+    if (!res.ok) return toast('❌ ' + res.error);
+    localStorage.removeItem(getChaveRascunho(partida));
+    toast(res.duplicado ? 'ℹ️ Seu envio já estava registrado.' : '✅ Prompt avaliado!');
+    renderTudo();
+  }
+
+  /* ==================== AÇÕES DO PROFESSOR ==================== */
+  async function profCriarSala() {
+    const turma = document.getElementById('prof-turma').value;
+    const senhaProf = document.getElementById('prof-senha').value;
+    const res = await apiCall({ action: 'configSala', turma, senhaProf });
+    if (!res.ok) return toast('❌ ' + res.error);
+    toast(`✅ Lobby do ${turma}º ano aberto! Código: ${res.codigo_sala}`);
+  }
+
+  async function profIniciarTorneio() {
+    const senhaProf = document.getElementById('prof-senha').value;
+    const turma = STATE ? STATE.sala.turma : document.getElementById('prof-turma').value;
+    const desafiosPorNivel = obterPoolPorNivel(turma);
+    const btn = document.getElementById('btn-iniciar-torneio');
+    btn.disabled = true;
+    const res = await apiCall({ action: 'iniciarTorneio', senhaProf, desafiosPorNivel });
+    btn.disabled = false;
+    if (!res.ok) return toast('❌ ' + res.error);
+    toast('🔥 Torneio iniciado! Chaveamento gerado.');
+  }
+
+  async function profEncerrarRodada(idPartida) {
+    const senhaProf = document.getElementById('prof-senha').value;
+    const res = await apiCall({ action: 'encerrarRodadaTimeout', idPartida, senhaProf });
+    if (!res.ok) return toast('❌ ' + res.error);
+    toast('⏭️ Rodada encerrada e avançada.');
+  }
+
+  /* ==================== RENDERIZAÇÃO ==================== */
+  function nomeDuplaPorId(id) {
+    if (!id) return 'A definir';
+    if (id === 'BYE') return '— (Avanço Direto)';
+    const d = (STATE.duplas || []).find(x => x.id_dupla === id);
+    return d ? d.nome_dupla : id;
+  }
+
+  function getMinhaPartidaAtiva() {
+    if (!STATE || !MINHA_DUPLA) return null;
+    return (STATE.partidas || []).find(p =>
+      p.status === 'EM_ANDAMENTO' &&
+      (p.id_dupla_a === MINHA_DUPLA.id_dupla || p.id_dupla_b === MINHA_DUPLA.id_dupla)
+    ) || null;
+  }
+
+  function renderTudo() {
+    if (!STATE) return;
+    const sala = STATE.sala;
+    document.getElementById('hdr-turma').textContent = `${sala.turma}º Ano EF`;
+    document.getElementById('hdr-status').textContent =
+      sala.status === 'LOBBY' ? `Lobby aberto • Código: ${sala.codigo_sala}` :
+      sala.status === 'EM_ANDAMENTO' ? 'Torneio em andamento • Melhor de 3' : 'Torneio finalizado 🏆';
+
+    renderAluno();
+    renderChaveamento();
+    renderProfessor();
+  }
+
+  function renderAluno() {
+    const vLogin = document.getElementById('view-login');
+    const vWait = document.getElementById('view-lobby-wait');
+    const vArena = document.getElementById('view-arena');
+    const vFinal = document.getElementById('view-status-final');
+    [vLogin, vWait, vArena, vFinal].forEach(v => v.classList.add('hidden'));
+
+    // Verifica se a dupla salva ainda existe nesta sala
+    const duplaNoBanco = MINHA_DUPLA && (STATE.duplas || []).find(d => d.id_dupla === MINHA_DUPLA.id_dupla);
+    if (!duplaNoBanco) {
+      vLogin.classList.remove('hidden');
+      return;
+    }
+
+    if (STATE.sala.status === 'LOBBY') {
+      vWait.classList.remove('hidden');
+      document.getElementById('wait-nome').textContent = `${duplaNoBanco.nome_dupla} (${duplaNoBanco.integrantes})`;
+      document.getElementById('wait-pin').textContent = MINHA_DUPLA.pin;
+      return;
+    }
+
+    const partida = getMinhaPartidaAtiva();
+    if (partida) {
+      vArena.classList.remove('hidden');
+      document.getElementById('ar-dupla-a').textContent = nomeDuplaPorId(partida.id_dupla_a);
+      document.getElementById('ar-dupla-b').textContent = nomeDuplaPorId(partida.id_dupla_b);
+      document.getElementById('ar-placar').textContent = `${partida.placar_a} x ${partida.placar_b}`;
+      document.getElementById('ar-fase-badge').textContent = `Fase ${partida.fase}`;
+      document.getElementById('ar-rodada-badge').textContent = `Rodada ${partida.rodada_atual}/3`;
+
+      const desafios = JSON.parse(partida.desafios_json || '[]');
+      const idDes = desafios[Number(partida.rodada_atual) - 1];
+      const d = buscarDesafioPorId(STATE.sala.turma, idDes);
+      if (d) {
+        document.getElementById('ar-materia').textContent = d.materia;
+        document.getElementById('ar-bncc').textContent = d.bncc;
+        document.getElementById('ar-nivel').textContent = d.nivel.toUpperCase();
+        document.getElementById('ar-titulo').textContent = d.titulo;
+        document.getElementById('ar-problema').textContent = d.problema;
+      }
+
+      // Verifica se minha dupla já enviou nesta rodada
+      const chave = `${partida.id_partida}|R${partida.rodada_atual}|${MINHA_DUPLA.id_dupla}`;
+      const meuEnvio = (STATE.envios || []).find(e => e.chave_idempotencia === chave);
+
+      const formBox = document.getElementById('ar-form-box');
+      const resBox = document.getElementById('ar-resultado-box');
+      if (meuEnvio) {
+        formBox.classList.add('hidden');
+        resBox.classList.remove('hidden');
+        document.getElementById('ar-nota-val').textContent = `Nota: ${meuEnvio.nota}/100`;
+        document.getElementById('ar-feedback-val').textContent = meuEnvio.feedback;
+      } else {
+        formBox.classList.remove('hidden');
+        resBox.classList.add('hidden');
+        const ta = document.getElementById('ar-prompt');
+        const draftKey = getChaveRascunho(partida);
+        if (ta.dataset.key !== draftKey) {
+          ta.dataset.key = draftKey;
+          ta.value = localStorage.getItem(draftKey) || '';
+          document.getElementById('ar-draft-status').textContent = `${ta.value.length} caracteres`;
+        }
+      }
+      return;
+    }
+
+    // Sem partida ativa: Campeã, Eliminada ou Aguardando adversário da próxima fase
+    vFinal.classList.remove('hidden');
+    if (duplaNoBanco.status === 'CAMPEA') {
+      document.getElementById('sf-titulo').textContent = '🏆 PARABÉNS! VOCÊS SÃO CAMPEÕES!';
+      document.getElementById('sf-desc').textContent = 'Vocês venceram todas as fases do Duelo de Prompts!';
+    } else if (duplaNoBanco.status === 'ELIMINADA') {
+      document.getElementById('sf-titulo').textContent = 'Fim de jogo para sua dupla';
+      document.getElementById('sf-desc').textContent = 'Vocês mandaram bem! Acompanhe as próximas fases no chaveamento ao vivo.';
+    } else {
+      document.getElementById('sf-titulo').textContent = '✅ Classificados para a próxima fase!';
+      document.getElementById('sf-desc').textContent = 'Aguardando a definição da dupla adversária na outra chave...';
+    }
+  }
+
+  function renderChaveamento() {
+    const wrap = document.getElementById('bracket-container');
+    const partidas = STATE.partidas || [];
+    if (!partidas.length) {
+      wrap.innerHTML = '<p class="muted">O chaveamento aparecerá aqui assim que o torneio iniciar.</p>';
+      return;
+    }
+    const maxFase = Math.max(...partidas.map(p => Number(p.fase)));
+    let html = '';
+    for (let f = 1; f <= maxFase; f++) {
+      const tituloFase = f === maxFase ? '🏆 Final' : (f === maxFase - 1 ? 'Semifinal' : `Fase ${f}`);
+      const lista = partidas.filter(p => Number(p.fase) === f);
+      html += `<div class="bracket-col"><h3>${tituloFase}</h3>`;
+      lista.forEach(m => {
+        const winA = m.vencedor_id && m.vencedor_id === m.id_dupla_a ? 'winner' : '';
+        const winB = m.vencedor_id && m.vencedor_id === m.id_dupla_b ? 'winner' : '';
+        const active = m.status === 'EM_ANDAMENTO' ? 'active' : '';
+        html += `
+          <div class="match-card ${active}">
+            <div class="muted" style="font-size:0.75rem; margin-bottom:4px;">${m.id_partida} • ${m.status}</div>
+            <div class="match-row ${winA}"><span>${nomeDuplaPorId(m.id_dupla_a)}</span><span>${m.placar_a}</span></div>
+            <div class="match-row ${winB}"><span>${nomeDuplaPorId(m.id_dupla_b)}</span><span>${m.placar_b}</span></div>
+          </div>`;
+      });
+      html += '</div>';
+    }
+    wrap.innerHTML = html;
+  }
+
+  function renderProfessor() {
+    document.getElementById('prof-codigo').textContent = STATE.sala.codigo_sala || '----';
+    const duplas = STATE.duplas || [];
+    document.getElementById('prof-qtd-duplas').textContent = `${duplas.length} dupla(s) inscrita(s)`;
+
+    document.getElementById('prof-lista-duplas').innerHTML = duplas.length
+      ? duplas.map(d => `<div class="list-item"><span><strong>${d.nome_dupla}</strong> — ${d.integrantes}</span><span class="badge b-blue">${d.status}</span></div>`).join('')
+      : '<p class="muted">Nenhuma dupla entrou ainda.</p>';
+
+    const ativas = (STATE.partidas || []).filter(p => p.status === 'EM_ANDAMENTO');
+    document.getElementById('prof-partidas-ativas').innerHTML = ativas.length
+      ? '<h3 style="margin-bottom:8px;">Partidas em Andamento</h3>' + ativas.map(p => `
+          <div class="list-item">
+            <span><strong>${p.id_partida}</strong> (R${p.rodada_atual}/3): ${nomeDuplaPorId(p.id_dupla_a)} ${p.placar_a}x${p.placar_b} ${nomeDuplaPorId(p.id_dupla_b)}</span>
+            <button class="btn-danger btn-sm" onclick="profEncerrarRodada('${p.id_partida}')">Forçar Fim da Rodada</button>
+          </div>`).join('')
+      : '';
+  }
+
+  /* ==================== CRONÔMETRO SINCRONIZADO (5 MIN) ==================== */
+  function atualizarRelogio() {
+    const partida = getMinhaPartidaAtiva();
+    if (!partida || !partida.inicio_rodada_ts) return;
+    const agoraServidor = Date.now() + SERVER_OFFSET_MS;
+    const restanteMs = Math.max(0, (Number(partida.inicio_rodada_ts) + (STATE.tempo_rodada_ms || 300000)) - agoraServidor);
+    const segs = Math.ceil(restanteMs / 1000);
+    const mm = String(Math.floor(segs / 60)).padStart(2, '0');
+    const ss = String(segs % 60).padStart(2, '0');
+
+    const el = document.getElementById('ar-timer');
+    el.textContent = `${mm}:${ss}`;
+    el.classList.toggle('urgent', segs <= 45);
+
+    const chaveTimeout = `${partida.id_partida}_R${partida.rodada_atual}`;
+    if (restanteMs === 0 && !TIMEOUT_DISPARADO[chaveTimeout]) {
+      TIMEOUT_DISPARADO[chaveTimeout] = true;
+      apiCall({ action: 'encerrarRodadaTimeout', idPartida: partida.id_partida });
+    }
+  }
+
+  // Inicialização
+  sincronizar();
+  POLL_TIMER = setInterval(sincronizar, 4000);
+  CLOCK_TIMER = setInterval(atualizarRelogio, 1000);
+</script>
+</body>
+</html>
