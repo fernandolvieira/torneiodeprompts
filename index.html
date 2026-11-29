@@ -3,124 +3,224 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Duelo de Prompts — Torneio BNCC</title>
+  <title>DUELO DE PROMPTS // CYBER-ARENA BNCC</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;800&family=Orbitron:wght@600;800;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
   <script src="desafios-bncc.js"></script>
   <style>
     :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --card-2: #273549;
-      --border: #334155;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --primary: #3b82f6;
-      --primary-hover: #2563eb;
-      --success: #10b981;
-      --warning: #f59e0b;
-      --danger: #ef4444;
-      --accent: #8b5cf6;
+      --void: #05050a;
+      --panel: #0c0e17;
+      --panel-2: #131626;
+      --cyan: #00f0ff;
+      --yellow: #fcee0a;
+      --magenta: #ff003c;
+      --green: #00ff66;
+      --text: #e2f1ff;
+      --muted: #7a8ba8;
+      --border: rgba(0, 240, 255, 0.28);
+      --cut: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 16px 100%, 0 calc(100% - 16px));
+      --cut-sm: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
-    body { background: var(--bg); color: var(--text); min-height: 100vh; padding: 16px; line-height: 1.5; }
-    .container { max-width: 1100px; margin: 0 auto; }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background-color: var(--void);
+      background-image:
+        linear-gradient(rgba(0, 240, 255, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 240, 255, 0.04) 1px, transparent 1px),
+        radial-gradient(circle at 15% 10%, rgba(255, 0, 60, 0.12), transparent 40%),
+        radial-gradient(circle at 85% 80%, rgba(0, 240, 255, 0.12), transparent 45%);
+      background-size: 36px 36px, 36px 36px, 100% 100%, 100% 100%;
+      color: var(--text);
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 17px;
+      min-height: 100vh;
+      padding: 18px;
+      line-height: 1.45;
+    }
+
+    body::after {
+      content: "";
+      position: fixed; inset: 0; pointer-events: none; z-index: 9999;
+      background: repeating-linear-gradient(0deg, rgba(0,0,0,0.08) 0px, rgba(0,0,0,0.08) 1px, transparent 1px, transparent 3px);
+    }
+
+    .container { max-width: 1140px; margin: 0 auto; position: relative; z-index: 1; }
 
     header {
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
-      gap: 12px; padding: 16px 20px; background: var(--card); border: 1px solid var(--border);
-      border-radius: 14px; margin-bottom: 20px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px;
+      padding: 18px 24px;
+      background: linear-gradient(90deg, rgba(12,14,23,.95), rgba(19,22,38,.95));
+      border: 1px solid var(--cyan);
+      border-left: 5px solid var(--yellow);
+      clip-path: var(--cut);
+      margin-bottom: 22px;
+      box-shadow: 0 0 25px rgba(0, 240, 255, 0.12);
     }
-    header h1 { font-size: 1.4rem; display: flex; align-items: center; gap: 10px; }
-    .badge {
-      display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 0.78rem;
-      font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;
+    header h1 {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1.45rem; font-weight: 900; letter-spacing: 2px;
+      text-transform: uppercase; color: var(--yellow);
+      text-shadow: 0 0 12px rgba(252, 238, 10, 0.45);
+      display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
     }
-    .b-blue { background: rgba(59,130,246,.2); color: #60a5fa; border: 1px solid rgba(59,130,246,.4); }
-    .b-green { background: rgba(16,185,129,.2); color: #34d399; border: 1px solid rgba(16,185,129,.4); }
-    .b-yellow { background: rgba(245,158,11,.2); color: #fbbf24; border: 1px solid rgba(245,158,11,.4); }
-    .b-red { background: rgba(239,68,68,.2); color: #f87171; border: 1px solid rgba(239,68,68,.4); }
-    .b-purple { background: rgba(139,92,246,.2); color: #c084fc; border: 1px solid rgba(139,92,246,.4); }
+    .hud-sub {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem; color: var(--cyan); letter-spacing: 1px; margin-top: 4px;
+    }
 
-    .nav-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
-    button, .btn {
-      background: var(--primary); color: #fff; border: none; padding: 10px 16px;
-      border-radius: 10px; font-weight: 600; cursor: pointer; font-size: 0.92rem;
-      transition: .15s;
+    .badge {
+      display: inline-block; padding: 3px 10px;
+      font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; font-weight: 800;
+      text-transform: uppercase; letter-spacing: 1px;
+      clip-path: var(--cut-sm);
     }
-    button:hover:not(:disabled) { background: var(--primary-hover); }
-    button:disabled { opacity: 0.5; cursor: not-allowed; }
-    .btn-ghost { background: var(--card-2); border: 1px solid var(--border); }
-    .btn-ghost:hover:not(:disabled) { background: #334155; }
-    .btn-success { background: var(--success); }
-    .btn-success:hover:not(:disabled) { background: #059669; }
-    .btn-danger { background: var(--danger); }
-    .btn-danger:hover:not(:disabled) { background: #dc2626; }
-    .btn-sm { padding: 6px 12px; font-size: 0.82rem; }
+    .b-cyan { background: rgba(0,240,255,.15); color: var(--cyan); border: 1px solid var(--cyan); }
+    .b-yellow { background: rgba(252,238,10,.15); color: var(--yellow); border: 1px solid var(--yellow); }
+    .b-magenta { background: rgba(255,0,60,.18); color: #ff4d79; border: 1px solid var(--magenta); }
+    .b-green { background: rgba(0,255,102,.15); color: var(--green); border: 1px solid var(--green); }
+
+    .nav-tabs { display: flex; gap: 10px; flex-wrap: wrap; }
+    button {
+      font-family: 'Orbitron', sans-serif; font-weight: 800; font-size: 0.82rem;
+      letter-spacing: 1.2px; text-transform: uppercase;
+      padding: 11px 18px; border: none; cursor: pointer;
+      clip-path: var(--cut-sm); transition: all 0.15s ease;
+      background: var(--cyan); color: #05050a;
+    }
+    button:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 0 18px rgba(0, 240, 255, 0.55);
+      filter: brightness(1.1);
+    }
+    button:disabled { opacity: 0.35; cursor: not-allowed; filter: grayscale(0.6); }
+
+    .btn-yellow { background: var(--yellow); color: #05050a; }
+    .btn-yellow:hover:not(:disabled) { box-shadow: 0 0 20px rgba(252, 238, 10, 0.6); }
+    .btn-magenta { background: var(--magenta); color: #fff; }
+    .btn-magenta:hover:not(:disabled) { box-shadow: 0 0 20px rgba(255, 0, 60, 0.6); }
+    .btn-green { background: var(--green); color: #05050a; }
+    .btn-green:hover:not(:disabled) { box-shadow: 0 0 20px rgba(0, 255, 102, 0.6); }
+    .btn-ghost { background: transparent; color: var(--cyan); border: 1px solid var(--cyan); }
+    .btn-ghost:hover:not(:disabled) { background: rgba(0, 240, 255, 0.15); }
+    .btn-sm { padding: 7px 13px; font-size: 0.72rem; }
 
     .card {
-      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
-      padding: 20px; margin-bottom: 18px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-top: 2px solid var(--cyan);
+      clip-path: var(--cut);
+      padding: 22px; margin-bottom: 20px;
+      position: relative;
     }
-    .card h2 { font-size: 1.15rem; margin-bottom: 12px; }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+    .card h2 {
+      font-family: 'Orbitron', sans-serif; font-size: 1.05rem; letter-spacing: 1.5px;
+      text-transform: uppercase; color: var(--cyan); margin-bottom: 14px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .card h2::before { content: "//"; color: var(--magenta); font-weight: 900; }
 
-    label { display: block; font-size: 0.85rem; color: var(--muted); margin: 10px 0 4px; }
-    input, select, textarea {
-      width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border);
-      border-radius: 10px; padding: 10px 12px; font-size: 0.95rem;
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 18px; }
+
+    label {
+      display: block; font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem; text-transform: uppercase; color: var(--muted);
+      margin: 12px 0 5px; letter-spacing: 1px;
     }
-    textarea { min-height: 150px; resize: vertical; line-height: 1.5; }
-    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primary); }
+    input, select, textarea {
+      width: 100%; background: #070810; color: var(--text);
+      border: 1px solid rgba(0, 240, 255, 0.3);
+      padding: 11px 14px; font-family: 'Rajdhani', sans-serif; font-size: 1rem; font-weight: 600;
+      clip-path: var(--cut-sm);
+    }
+    textarea { min-height: 155px; resize: vertical; font-family: 'JetBrains Mono', monospace; font-size: 0.9rem; }
+    input:focus, select:focus, textarea:focus {
+      outline: none; border-color: var(--yellow);
+      box-shadow: 0 0 12px rgba(252, 238, 10, 0.25);
+    }
 
     .hidden { display: none !important; }
-    .muted { color: var(--muted); font-size: 0.9rem; }
+    .muted { color: var(--muted); font-size: 0.92rem; }
+
     .pin-box {
-      font-size: 2rem; font-weight: 800; letter-spacing: 6px; color: var(--warning);
-      background: rgba(245,158,11,.1); border: 2px dashed var(--warning);
-      padding: 12px 24px; border-radius: 12px; display: inline-block; margin: 10px 0;
+      font-family: 'Orbitron', sans-serif; font-size: 2.3rem; font-weight: 900;
+      letter-spacing: 8px; color: var(--yellow);
+      background: rgba(252, 238, 10, 0.08);
+      border: 2px solid var(--yellow);
+      clip-path: var(--cut-sm);
+      padding: 12px 28px; display: inline-block; margin: 12px 0;
+      text-shadow: 0 0 14px rgba(252, 238, 10, 0.5);
     }
 
-    /* Arena */
     .scoreboard {
-      display: flex; justify-content: space-between; align-items: center; gap: 12px;
-      background: var(--card-2); padding: 14px 18px; border-radius: 12px; margin-bottom: 16px;
-      flex-wrap: wrap;
+      display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap;
+      background: var(--panel-2); border: 1px solid var(--magenta);
+      border-left: 5px solid var(--magenta); clip-path: var(--cut);
+      padding: 16px 22px; margin-bottom: 18px;
     }
-    .team-score { font-size: 1.05rem; font-weight: 700; }
-    .score-num { font-size: 1.6rem; color: var(--primary); margin: 0 8px; }
+    .team-score { font-family: 'Orbitron', sans-serif; font-size: 1rem; font-weight: 800; }
+    .score-num {
+      font-size: 1.7rem; color: var(--yellow); margin: 0 12px;
+      text-shadow: 0 0 12px rgba(252, 238, 10, 0.5);
+    }
     .timer {
-      font-size: 1.5rem; font-weight: 800; font-variant-numeric: tabular-nums;
-      padding: 6px 14px; border-radius: 10px; background: var(--bg); border: 1px solid var(--border);
+      font-family: 'Orbitron', sans-serif; font-size: 1.65rem; font-weight: 900;
+      color: var(--cyan); background: #05050a;
+      border: 1px solid var(--cyan); padding: 6px 16px; clip-path: var(--cut-sm);
+      letter-spacing: 2px;
     }
-    .timer.urgent { color: var(--danger); border-color: var(--danger); animation: pulse 1s infinite; }
-    @keyframes pulse { 50% { opacity: 0.6; } }
+    .timer.urgent {
+      color: var(--magenta); border-color: var(--magenta);
+      box-shadow: 0 0 18px rgba(255, 0, 60, 0.5);
+      animation: glitchPulse 0.8s infinite;
+    }
+    @keyframes glitchPulse { 50% { opacity: 0.55; } }
 
     .challenge-box {
-      background: linear-gradient(135deg, rgba(59,130,246,.12), rgba(139,92,246,.12));
-      border: 1px solid rgba(139,92,246,.4); border-radius: 12px; padding: 16px; margin-bottom: 16px;
+      background: linear-gradient(135deg, rgba(0, 240, 255, 0.07), rgba(255, 0, 60, 0.09));
+      border: 1px solid var(--yellow); border-left: 5px solid var(--yellow);
+      clip-path: var(--cut); padding: 20px; margin-bottom: 18px;
     }
-    .challenge-meta { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
-    .challenge-box h3 { font-size: 1.2rem; margin-bottom: 6px; }
+    .challenge-meta { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+    .challenge-box h3 {
+      font-family: 'Orbitron', sans-serif; font-size: 1.2rem; color: var(--yellow);
+      margin-bottom: 8px; letter-spacing: 1px;
+    }
+    .challenge-box p { font-size: 1.08rem; color: #fff; }
 
-    /* Chaveamento */
-    .bracket-wrap { display: flex; gap: 20px; overflow-x: auto; padding-bottom: 12px; }
-    .bracket-col { min-width: 260px; flex: 1; }
-    .bracket-col h3 { text-align: center; margin-bottom: 12px; color: var(--muted); font-size: 0.95rem; text-transform: uppercase; }
-    .match-card {
-      background: var(--card-2); border: 1px solid var(--border); border-radius: 10px;
-      padding: 10px 12px; margin-bottom: 12px;
+    .bracket-wrap { display: flex; gap: 22px; overflow-x: auto; padding-bottom: 14px; }
+    .bracket-col { min-width: 270px; flex: 1; }
+    .bracket-col h3 {
+      font-family: 'Orbitron', sans-serif; text-align: center; margin-bottom: 14px;
+      color: var(--yellow); font-size: 0.9rem; letter-spacing: 2px; text-transform: uppercase;
+      border-bottom: 1px solid rgba(252, 238, 10, 0.3); padding-bottom: 6px;
     }
-    .match-card.active { border-color: var(--primary); }
-    .match-row { display: flex; justify-content: space-between; padding: 4px 0; font-size: 0.9rem; }
-    .match-row.winner { color: var(--success); font-weight: 700; }
+    .match-card {
+      background: var(--panel-2); border: 1px solid rgba(0, 240, 255, 0.25);
+      clip-path: var(--cut-sm); padding: 12px 14px; margin-bottom: 14px;
+    }
+    .match-card.active { border-color: var(--cyan); box-shadow: 0 0 16px rgba(0, 240, 255, 0.25); }
+    .match-card.ready { border-color: var(--yellow); }
+    .match-row {
+      display: flex; justify-content: space-between; padding: 5px 0;
+      font-weight: 700; border-bottom: 1px dashed rgba(255,255,255,0.06);
+    }
+    .match-row:last-child { border-bottom: none; }
+    .match-row.winner { color: var(--green); text-shadow: 0 0 8px rgba(0,255,102,.4); }
+
+    .list-item {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+      padding: 10px 14px; background: var(--panel-2);
+      border-left: 3px solid var(--cyan); margin-bottom: 8px; clip-path: var(--cut-sm);
+    }
 
     .toast {
-      position: fixed; bottom: 20px; right: 20px; background: var(--card-2);
-      border: 1px solid var(--primary); color: var(--text); padding: 12px 18px;
-      border-radius: 10px; box-shadow: 0 10px 25px rgba(0,0,0,.4); z-index: 999; max-width: 340px;
-    }
-    .list-item {
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 10px 12px; background: var(--card-2); border-radius: 8px; margin-bottom: 8px;
+      position: fixed; bottom: 22px; right: 22px;
+      background: #0c0e17; border: 1px solid var(--yellow); border-left: 4px solid var(--yellow);
+      color: var(--yellow); font-family: 'JetBrains Mono', monospace; font-size: 0.85rem;
+      padding: 14px 20px; clip-path: var(--cut-sm);
+      box-shadow: 0 0 25px rgba(252, 238, 10, 0.25); z-index: 9999; max-width: 360px;
     }
   </style>
 </head>
@@ -128,112 +228,109 @@
 <div class="container">
   <header>
     <div>
-      <h1>⚡ Duelo de Prompts <span id="hdr-turma" class="badge b-blue">Carregando...</span></h1>
-      <div class="muted" id="hdr-status">Conectando ao servidor...</div>
+      <h1>⚡ DUELO DE PROMPTS <span id="hdr-turma" class="badge b-cyan">SYNC...</span></h1>
+      <div class="hud-sub" id="hdr-status">ESTABELECENDO CONEXÃO COM A REDE...</div>
     </div>
     <div class="nav-tabs">
-      <button class="btn-ghost btn-sm" onclick="trocarAba('aluno')">🎮 Arena do Aluno</button>
-      <button class="btn-ghost btn-sm" onclick="trocarAba('chaveamento')">🏆 Chaveamento</button>
-      <button class="btn-ghost btn-sm" onclick="trocarAba('prof')">👨‍🏫 Professor</button>
+      <button class="btn-ghost btn-sm" onclick="trocarAba('aluno')">[ ARENA ]</button>
+      <button class="btn-ghost btn-sm" onclick="trocarAba('chaveamento')">[ CHAVEAMENTO ]</button>
+      <button class="btn-ghost btn-sm" onclick="trocarAba('prof')">[ ADMIN / PROF ]</button>
     </div>
   </header>
 
   <!-- ==================== ABA ALUNO ==================== -->
   <section id="sec-aluno">
-    <!-- 1. Entrada / Reconexão -->
     <div id="view-login" class="grid-2">
       <div class="card">
-        <h2>Entrar no Lobby</h2>
-        <p class="muted">Digite o código projetado pelo professor e cadastre sua dupla.</p>
-        <label>Código da Sala (4 dígitos)</label>
-        <input id="in-codigo" placeholder="Ex: 4821" maxlength="6" />
-        <label>Nome da Dupla</label>
-        <input id="in-nome-dupla" placeholder="Ex: Prompt Masters" maxlength="40" />
-        <label>Integrantes</label>
-        <input id="in-integrantes" placeholder="Ex: Ana e Lucas" maxlength="80" />
+        <h2>Conectar no Lobby</h2>
+        <p class="muted">Insira o código da sala projetado pelo professor para registrar sua dupla.</p>
+        <label>Código da Sala</label>
+        <input id="in-codigo" placeholder="EX: 4821" maxlength="6" />
+        <label>Codinome da Dupla</label>
+        <input id="in-nome-dupla" placeholder="EX: CYBER_MINDS" maxlength="40" />
+        <label>Operadores (Integrantes)</label>
+        <input id="in-integrantes" placeholder="EX: ANA & LUCAS" maxlength="80" />
         <br><br>
-        <button id="btn-entrar" onclick="entrarLobby()">Entrar no Torneio</button>
+        <button id="btn-entrar" class="btn-yellow" onclick="entrarLobby()">⚡ Entrar no Torneio</button>
       </div>
 
       <div class="card">
-        <h2>Reconectar Dupla</h2>
-        <p class="muted">Fechou a aba sem querer ou trocou de computador? Use o PIN da sua dupla.</p>
-        <label>PIN da Dupla (4 dígitos)</label>
-        <input id="in-pin" placeholder="Ex: 7392" maxlength="6" />
+        <h2>Reconectar Sessão</h2>
+        <p class="muted">Fechou a aba ou trocou de terminal? Digite seu PIN de 4 dígitos.</p>
+        <label>PIN da Dupla</label>
+        <input id="in-pin" placeholder="EX: 7392" maxlength="6" />
         <br><br>
-        <button class="btn-ghost" onclick="reconectarPorPin()">Recuperar Minha Partida</button>
+        <button class="btn-ghost" onclick="reconectarPorPin()">🔄 Recuperar Acesso</button>
       </div>
     </div>
 
-    <!-- 2. Aguardando início no Lobby -->
     <div id="view-lobby-wait" class="card hidden" style="text-align:center;">
-      <span class="badge b-green">Inscrito no Lobby</span>
-      <h2 id="wait-nome" style="margin-top:10px;"></h2>
-      <p class="muted">Anote seu PIN de segurança caso feche o navegador:</p>
+      <span id="wait-badge" class="badge b-green">CONECTADO AO LOBBY</span>
+      <h2 id="wait-nome" style="justify-content:center; margin-top:12px;"></h2>
+      <p class="muted">ANOTE SEU PIN DE EMERGÊNCIA:</p>
       <div class="pin-box" id="wait-pin">0000</div>
-      <p class="muted">Aguardando o professor sortear o chaveamento e iniciar o torneio...</p>
-      <div style="margin-top:16px;">
-        <button class="btn-ghost btn-sm" onclick="sairSessao()">Sair desta dupla</button>
+      <p id="wait-msg" class="muted" style="margin-top:8px; font-size:1.05rem; color:var(--cyan);"></p>
+      <div style="margin-top:18px; display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+        <button class="btn-ghost btn-sm" onclick="trocarAba('chaveamento')">Ver Chaveamento</button>
+        <button class="btn-magenta btn-sm" onclick="sairSessao()">Desconectar</button>
       </div>
     </div>
 
-    <!-- 3. Arena de Duelo -->
     <div id="view-arena" class="hidden">
       <div class="scoreboard">
         <div class="team-score">
-          <span id="ar-dupla-a">Dupla A</span>
+          <span id="ar-dupla-a">DUPLA A</span>
           <span class="score-num" id="ar-placar">0 x 0</span>
-          <span id="ar-dupla-b">Dupla B</span>
+          <span id="ar-dupla-b">DUPLA B</span>
         </div>
-        <div>
-          <span id="ar-fase-badge" class="badge b-purple">Fase 1</span>
-          <span id="ar-rodada-badge" class="badge b-blue">Rodada 1/3</span>
+        <div style="display:flex; gap:8px;">
+          <span id="ar-fase-badge" class="badge b-magenta">FASE 1</span>
+          <span id="ar-rodada-badge" class="badge b-cyan">RODADA 1/3</span>
         </div>
         <div class="timer" id="ar-timer">05:00</div>
       </div>
 
       <div id="ar-desafio-card" class="challenge-box">
         <div class="challenge-meta">
-          <span id="ar-materia" class="badge b-blue">Matéria</span>
-          <span id="ar-bncc" class="badge b-purple">BNCC</span>
-          <span id="ar-nivel" class="badge b-green">Nível</span>
+          <span id="ar-materia" class="badge b-cyan">MATÉRIA</span>
+          <span id="ar-bncc" class="badge b-magenta">BNCC</span>
+          <span id="ar-nivel" class="badge b-yellow">NÍVEL</span>
         </div>
-        <h3 id="ar-titulo">Carregando desafio...</h3>
+        <h3 id="ar-titulo">CARREGANDO MISSÃO...</h3>
         <p id="ar-problema"></p>
       </div>
 
       <div id="ar-form-box" class="card">
-        <h2>Escreva seu Prompt</h2>
-        <p class="muted">Capriche no papel da IA, contexto, restrições e formato de saída. Seu rascunho é salvo automaticamente.</p>
-        <textarea id="ar-prompt" placeholder="Ex: Aja como um especialista em..." oninput="salvarRascunhoLocal()"></textarea>
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:10px; flex-wrap:wrap; gap:10px;">
-          <span class="muted" id="ar-draft-status">0 caracteres</span>
-          <button id="btn-enviar-prompt" class="btn-success" onclick="enviarPrompt()">🚀 Enviar Prompt para Avaliação</button>
+        <h2>Terminal de Prompt</h2>
+        <p class="muted">Defina papel da IA, contexto, restrições e formato de saída. Rascunho salvo automaticamente.</p>
+        <textarea id="ar-prompt" placeholder="> Aja como um especialista em..." oninput="salvarRascunhoLocal()"></textarea>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:12px; flex-wrap:wrap; gap:10px;">
+          <span class="hud-sub" id="ar-draft-status">0 CHARS</span>
+          <button id="btn-enviar-prompt" class="btn-green" onclick="enviarPrompt()">🚀 Transmitir Prompt</button>
         </div>
       </div>
 
       <div id="ar-resultado-box" class="card hidden">
-        <h2>Resultado do seu Envio</h2>
-        <p style="font-size:1.8rem; font-weight:800; color:var(--success); margin:8px 0;" id="ar-nota-val">Nota: --/100</p>
-        <p id="ar-feedback-val" style="margin-bottom:10px;"></p>
-        <p class="muted" id="ar-aguardando-adv">⏳ Aguardando a dupla adversária enviar (ou o tempo acabar) para avançar a rodada...</p>
+        <h2>Relatório da Avaliação IA</h2>
+        <p style="font-family:'Orbitron',sans-serif; font-size:2rem; font-weight:900; color:var(--green); margin:10px 0;" id="ar-nota-val">SCORE: --/100</p>
+        <p id="ar-feedback-val" style="margin-bottom:12px; font-size:1.05rem;"></p>
+        <p class="hud-sub">⏳ AGUARDANDO TRANSMISSÃO DA DUPLA ADVERSÁRIA (OU FIM DO CRONÔMETRO)...</p>
       </div>
     </div>
 
-    <!-- 4. Status Final / Aguardando próxima fase -->
     <div id="view-status-final" class="card hidden" style="text-align:center;">
-      <h2 id="sf-titulo" style="font-size:1.6rem;"></h2>
-      <p id="sf-desc" class="muted" style="margin:10px 0 18px;"></p>
-      <button class="btn-ghost" onclick="trocarAba('chaveamento')">Ver Chaveamento Completo</button>
+      <h2 id="sf-titulo" style="justify-content:center; font-size:1.5rem; color:var(--yellow);"></h2>
+      <p id="sf-desc" class="muted" style="margin:12px 0 20px; font-size:1.05rem;"></p>
+      <button class="btn-ghost" onclick="trocarAba('chaveamento')">Abrir Chaveamento ao Vivo</button>
     </div>
   </section>
 
   <!-- ==================== ABA CHAVEAMENTO ==================== -->
   <section id="sec-chaveamento" class="hidden">
     <div class="card">
-      <h2>🏆 Chaveamento ao Vivo</h2>
+      <h2>Chaveamento Eliminatório</h2>
       <div id="bracket-container" class="bracket-wrap">
-        <p class="muted">O chaveamento aparecerá aqui assim que o torneio iniciar.</p>
+        <p class="muted">Aguardando sorteio do chaveamento pelo professor.</p>
       </div>
     </div>
   </section>
@@ -243,9 +340,9 @@
     <div class="grid-2">
       <div class="card">
         <h2>1. Configurar Nova Sala</h2>
-        <label>Senha do Professor</label>
+        <label>Chave de Acesso (Professor)</label>
         <input id="prof-senha" type="password" value="prof123" />
-        <label>Selecionar Turma (BNCC)</label>
+        <label>Turma Alvo (BNCC)</label>
         <select id="prof-turma">
           <option value="6">6º Ano — Ensino Fundamental</option>
           <option value="7">7º Ano — Ensino Fundamental</option>
@@ -258,18 +355,20 @@
 
       <div class="card">
         <h2>2. Controle do Torneio</h2>
-        <p class="muted">Código atual da sala:</p>
+        <p class="muted">Código de acesso da sala:</p>
         <div class="pin-box" id="prof-codigo">----</div>
-        <p class="muted" id="prof-qtd-duplas">0 duplas no lobby</p>
-        <br>
-        <button id="btn-iniciar-torneio" class="btn-success" onclick="profIniciarTorneio()">🎲 Sortear Duplas e Iniciar Torneio</button>
+        <p class="hud-sub" id="prof-qtd-duplas" style="margin-bottom:14px;">0 DUPLAS CONECTADAS</p>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button id="btn-sortear" class="btn-yellow" onclick="profSortear()">🎲 1. Sortear Chaveamento</button>
+          <button id="btn-iniciar" class="btn-green" onclick="profIniciarTorneio()" disabled>⚡ 2. Iniciar Torneio</button>
+        </div>
       </div>
     </div>
 
     <div class="card">
-      <h2>Duplas Inscritas & Partidas em Andamento</h2>
+      <h2>Duplas Conectadas & Partidas Ativas</h2>
       <div id="prof-lista-duplas"></div>
-      <div id="prof-partidas-ativas" style="margin-top:16px;"></div>
+      <div id="prof-partidas-ativas" style="margin-top:18px;"></div>
     </div>
   </section>
 </div>
@@ -277,17 +376,13 @@
 <div id="toast" class="toast hidden"></div>
 
 <script>
-  // >>> COLE AQUI A URL DO SEU APP DA WEB DO GOOGLE APPS SCRIPT <<<
-  const API_URL = 'https://script.google.com/macros/s/AKfycbw4SUJVrt1m8dDuItMsZw9jGiQIg51gw0c63ThQfMV34gCfIHyV8IN8wUP4WBMfdgc8AA/exec';
+  const API_URL = 'https://script.google.com/macros/s/AKfycbw4SUJVrt1m8dDultMsZw9jGiQlg51gw0c63ThQfMV34gCflHyV8IN8wUP4WBMfdgc8AA/exec';
 
   let STATE = null;
   let SERVER_OFFSET_MS = 0;
   let MINHA_DUPLA = JSON.parse(localStorage.getItem('dp_dupla') || 'null');
-  let POLL_TIMER = null;
-  let CLOCK_TIMER = null;
   let TIMEOUT_DISPARADO = {};
 
-  /* ==================== REDE COM RETRY AUTOMÁTICO ==================== */
   async function apiCall(payload, tentativas = 3) {
     for (let i = 1; i <= tentativas; i++) {
       try {
@@ -300,22 +395,18 @@
         if (data.state) atualizarEstadoLocal(data.state);
         return data;
       } catch (err) {
-        if (i === tentativas) return { ok: false, error: 'Falha de conexão. Verifique a internet e tente novamente.' };
+        if (i === tentativas) return { ok: false, error: 'Falha de conexão com o servidor.' };
         await new Promise(r => setTimeout(r, 800 * i));
       }
     }
   }
 
   async function sincronizar() {
-    if (API_URL.includes('COLE_SUA_URL')) {
-      document.getElementById('hdr-status').textContent = '⚠️ Configure a API_URL no index.html';
-      return;
-    }
     try {
       const resp = await fetch(API_URL + '?action=getState&t=' + Date.now());
       const data = await resp.json();
       if (data.ok && data.state) atualizarEstadoLocal(data.state);
-    } catch (e) { /* silencioso no polling */ }
+    } catch (e) {}
   }
 
   function atualizarEstadoLocal(newState) {
@@ -324,7 +415,6 @@
     renderTudo();
   }
 
-  /* ==================== NAVEGAÇÃO E TOAST ==================== */
   function trocarAba(aba) {
     ['aluno', 'chaveamento', 'prof'].forEach(a => {
       document.getElementById('sec-' + a).classList.toggle('hidden', a !== aba);
@@ -336,10 +426,10 @@
     el.textContent = msg;
     el.classList.remove('hidden');
     clearTimeout(el._t);
-    el._t = setTimeout(() => el.classList.add('hidden'), 4000);
+    el._t = setTimeout(() => el.classList.add('hidden'), 4200);
   }
 
-  /* ==================== AÇÕES DO ALUNO ==================== */
+  /* ==================== ALUNO ==================== */
   async function entrarLobby() {
     const btn = document.getElementById('btn-entrar');
     btn.disabled = true;
@@ -350,10 +440,10 @@
       integrantes: document.getElementById('in-integrantes').value.trim()
     });
     btn.disabled = false;
-    if (!res.ok) return toast('❌ ' + res.error);
+    if (!res.ok) return toast('ERR // ' + res.error);
     MINHA_DUPLA = res.dupla;
     localStorage.setItem('dp_dupla', JSON.stringify(MINHA_DUPLA));
-    toast('✅ Dupla inscrita! Anote seu PIN: ' + MINHA_DUPLA.pin);
+    toast('OK // DUPLA REGISTRADA. PIN: ' + MINHA_DUPLA.pin);
     await sincronizar();
   }
 
@@ -361,10 +451,10 @@
     const pin = document.getElementById('in-pin').value.trim();
     if (!pin) return toast('Digite o PIN de 4 dígitos.');
     const res = await apiCall({ action: 'reconectar', pin });
-    if (!res.ok) return toast('❌ ' + res.error);
+    if (!res.ok) return toast('ERR // ' + res.error);
     MINHA_DUPLA = res.dupla;
     localStorage.setItem('dp_dupla', JSON.stringify(MINHA_DUPLA));
-    toast('🔄 Sessão recuperada com sucesso!');
+    toast('OK // SESSÃO RECUPERADA.');
     renderTudo();
   }
 
@@ -381,7 +471,7 @@
   function salvarRascunhoLocal() {
     const partida = getMinhaPartidaAtiva();
     const txt = document.getElementById('ar-prompt').value;
-    document.getElementById('ar-draft-status').textContent = `${txt.length} caracteres (rascunho salvo)`;
+    document.getElementById('ar-draft-status').textContent = `${txt.length} CHARS // RASCUNHO SALVO`;
     if (partida) localStorage.setItem(getChaveRascunho(partida), txt);
   }
 
@@ -389,11 +479,11 @@
     const partida = getMinhaPartidaAtiva();
     if (!partida) return;
     const texto = document.getElementById('ar-prompt').value.trim();
-    if (texto.length < 10) return toast('Escreva um prompt mais completo (mínimo 10 caracteres).');
+    if (texto.length < 10) return toast('Prompt muito curto (mínimo 10 caracteres).');
 
     const btn = document.getElementById('btn-enviar-prompt');
     btn.disabled = true;
-    btn.textContent = '⏳ Avaliando com IA...';
+    btn.textContent = '⏳ PROCESSANDO IA...';
 
     const desafios = JSON.parse(partida.desafios_json || '[]');
     const idDes = desafios[Number(partida.rodada_atual) - 1];
@@ -410,46 +500,58 @@
     });
 
     btn.disabled = false;
-    btn.textContent = '🚀 Enviar Prompt para Avaliação';
-
-    if (!res.ok) return toast('❌ ' + res.error);
+    btn.textContent = '🚀 Transmitir Prompt';
+    if (!res.ok) return toast('ERR // ' + res.error);
     localStorage.removeItem(getChaveRascunho(partida));
-    toast(res.duplicado ? 'ℹ️ Seu envio já estava registrado.' : '✅ Prompt avaliado!');
+    toast(res.duplicado ? 'INFO // ENVIO JÁ REGISTRADO.' : 'OK // PROMPT AVALIADO!');
     renderTudo();
   }
 
-  /* ==================== AÇÕES DO PROFESSOR ==================== */
+  /* ==================== PROFESSOR ==================== */
   async function profCriarSala() {
     const turma = document.getElementById('prof-turma').value;
     const senhaProf = document.getElementById('prof-senha').value;
     const res = await apiCall({ action: 'configSala', turma, senhaProf });
-    if (!res.ok) return toast('❌ ' + res.error);
-    toast(`✅ Lobby do ${turma}º ano aberto! Código: ${res.codigo_sala}`);
+    if (!res.ok) return toast('ERR // ' + res.error);
+    toast(`OK // LOBBY ${turma}º ANO ABERTO. CÓDIGO: ${res.codigo_sala}`);
+  }
+
+  async function profSortear() {
+    const senhaProf = document.getElementById('prof-senha').value;
+    const turma = STATE ? STATE.sala.turma : document.getElementById('prof-turma').value;
+    const btn = document.getElementById('btn-sortear');
+    btn.disabled = true;
+    const res = await apiCall({
+      action: 'sortearChaveamento',
+      senhaProf,
+      desafiosPorNivel: obterPoolPorNivel(turma)
+    });
+    btn.disabled = false;
+    if (!res.ok) return toast('ERR // ' + res.error);
+    toast('🎲 CHAVEAMENTO SORTEADO! Clique em "Iniciar Torneio" quando estiver pronto.');
   }
 
   async function profIniciarTorneio() {
     const senhaProf = document.getElementById('prof-senha').value;
-    const turma = STATE ? STATE.sala.turma : document.getElementById('prof-turma').value;
-    const desafiosPorNivel = obterPoolPorNivel(turma);
-    const btn = document.getElementById('btn-iniciar-torneio');
+    const btn = document.getElementById('btn-iniciar');
     btn.disabled = true;
-    const res = await apiCall({ action: 'iniciarTorneio', senhaProf, desafiosPorNivel });
+    const res = await apiCall({ action: 'iniciarTorneio', senhaProf });
     btn.disabled = false;
-    if (!res.ok) return toast('❌ ' + res.error);
-    toast('🔥 Torneio iniciado! Chaveamento gerado.');
+    if (!res.ok) return toast('ERR // ' + res.error);
+    toast(`⚡ TORNEIO INICIADO! ${res.iniciadas} partida(s) liberada(s).`);
   }
 
   async function profEncerrarRodada(idPartida) {
     const senhaProf = document.getElementById('prof-senha').value;
     const res = await apiCall({ action: 'encerrarRodadaTimeout', idPartida, senhaProf });
-    if (!res.ok) return toast('❌ ' + res.error);
-    toast('⏭️ Rodada encerrada e avançada.');
+    if (!res.ok) return toast('ERR // ' + res.error);
+    toast('⏭️ RODADA ENCERRADA.');
   }
 
-  /* ==================== RENDERIZAÇÃO ==================== */
+  /* ==================== RENDER ==================== */
   function nomeDuplaPorId(id) {
-    if (!id) return 'A definir';
-    if (id === 'BYE') return '— (Avanço Direto)';
+    if (!id) return 'A DEFINIR';
+    if (id === 'BYE') return '— [AVANÇO AUTOMÁTICO]';
     const d = (STATE.duplas || []).find(x => x.id_dupla === id);
     return d ? d.nome_dupla : id;
   }
@@ -462,13 +564,25 @@
     ) || null;
   }
 
+  function getMinhaPartidaPronta() {
+    if (!STATE || !MINHA_DUPLA) return null;
+    return (STATE.partidas || []).find(p =>
+      p.status === 'PRONTO' &&
+      (p.id_dupla_a === MINHA_DUPLA.id_dupla || p.id_dupla_b === MINHA_DUPLA.id_dupla)
+    ) || null;
+  }
+
   function renderTudo() {
     if (!STATE) return;
     const sala = STATE.sala;
-    document.getElementById('hdr-turma').textContent = `${sala.turma}º Ano EF`;
-    document.getElementById('hdr-status').textContent =
-      sala.status === 'LOBBY' ? `Lobby aberto • Código: ${sala.codigo_sala}` :
-      sala.status === 'EM_ANDAMENTO' ? 'Torneio em andamento • Melhor de 3' : 'Torneio finalizado 🏆';
+    document.getElementById('hdr-turma').textContent = `${sala.turma}º ANO EF`;
+    const statusMap = {
+      LOBBY: `LOBBY ABERTO // CÓDIGO: ${sala.codigo_sala}`,
+      SORTEADO: `CHAVEAMENTO SORTEADO // AGUARDANDO START DO PROFESSOR`,
+      EM_ANDAMENTO: `TORNEIO ATIVO // MELHOR DE 3 RODADAS`,
+      FINALIZADO: `TORNEIO FINALIZADO // CAMPEÃO DEFINIDO`
+    };
+    document.getElementById('hdr-status').textContent = statusMap[sala.status] || sala.status;
 
     renderAluno();
     renderChaveamento();
@@ -482,17 +596,32 @@
     const vFinal = document.getElementById('view-status-final');
     [vLogin, vWait, vArena, vFinal].forEach(v => v.classList.add('hidden'));
 
-    // Verifica se a dupla salva ainda existe nesta sala
     const duplaNoBanco = MINHA_DUPLA && (STATE.duplas || []).find(d => d.id_dupla === MINHA_DUPLA.id_dupla);
     if (!duplaNoBanco) {
       vLogin.classList.remove('hidden');
       return;
     }
 
-    if (STATE.sala.status === 'LOBBY') {
+    if (STATE.sala.status === 'LOBBY' || STATE.sala.status === 'SORTEADO') {
       vWait.classList.remove('hidden');
       document.getElementById('wait-nome').textContent = `${duplaNoBanco.nome_dupla} (${duplaNoBanco.integrantes})`;
       document.getElementById('wait-pin').textContent = MINHA_DUPLA.pin;
+
+      if (STATE.sala.status === 'LOBBY') {
+        document.getElementById('wait-badge').textContent = 'CONECTADO AO LOBBY';
+        document.getElementById('wait-msg').textContent = 'Aguardando o professor sortear o chaveamento...';
+      } else {
+        document.getElementById('wait-badge').textContent = 'CHAVEAMENTO SORTEADO!';
+        const pronta = getMinhaPartidaPronta();
+        if (pronta) {
+          const advId = pronta.id_dupla_a === MINHA_DUPLA.id_dupla ? pronta.id_dupla_b : pronta.id_dupla_a;
+          document.getElementById('wait-msg').textContent =
+            `⚔️ SEU CONFRONTO: ${duplaNoBanco.nome_dupla} VS ${nomeDuplaPorId(advId)} — Aguardando o professor clicar em "Iniciar Torneio"...`;
+        } else {
+          document.getElementById('wait-msg').textContent =
+            '⚡ AVANÇO DIRETO (BYE)! Vocês já estão classificados para a próxima fase. Aguardando adversário...';
+        }
+      }
       return;
     }
 
@@ -502,8 +631,8 @@
       document.getElementById('ar-dupla-a').textContent = nomeDuplaPorId(partida.id_dupla_a);
       document.getElementById('ar-dupla-b').textContent = nomeDuplaPorId(partida.id_dupla_b);
       document.getElementById('ar-placar').textContent = `${partida.placar_a} x ${partida.placar_b}`;
-      document.getElementById('ar-fase-badge').textContent = `Fase ${partida.fase}`;
-      document.getElementById('ar-rodada-badge').textContent = `Rodada ${partida.rodada_atual}/3`;
+      document.getElementById('ar-fase-badge').textContent = `FASE ${partida.fase}`;
+      document.getElementById('ar-rodada-badge').textContent = `RODADA ${partida.rodada_atual}/3`;
 
       const desafios = JSON.parse(partida.desafios_json || '[]');
       const idDes = desafios[Number(partida.rodada_atual) - 1];
@@ -516,7 +645,6 @@
         document.getElementById('ar-problema').textContent = d.problema;
       }
 
-      // Verifica se minha dupla já enviou nesta rodada
       const chave = `${partida.id_partida}|R${partida.rodada_atual}|${MINHA_DUPLA.id_dupla}`;
       const meuEnvio = (STATE.envios || []).find(e => e.chave_idempotencia === chave);
 
@@ -525,7 +653,7 @@
       if (meuEnvio) {
         formBox.classList.add('hidden');
         resBox.classList.remove('hidden');
-        document.getElementById('ar-nota-val').textContent = `Nota: ${meuEnvio.nota}/100`;
+        document.getElementById('ar-nota-val').textContent = `SCORE: ${meuEnvio.nota}/100`;
         document.getElementById('ar-feedback-val').textContent = meuEnvio.feedback;
       } else {
         formBox.classList.remove('hidden');
@@ -535,23 +663,22 @@
         if (ta.dataset.key !== draftKey) {
           ta.dataset.key = draftKey;
           ta.value = localStorage.getItem(draftKey) || '';
-          document.getElementById('ar-draft-status').textContent = `${ta.value.length} caracteres`;
+          document.getElementById('ar-draft-status').textContent = `${ta.value.length} CHARS`;
         }
       }
       return;
     }
 
-    // Sem partida ativa: Campeã, Eliminada ou Aguardando adversário da próxima fase
     vFinal.classList.remove('hidden');
     if (duplaNoBanco.status === 'CAMPEA') {
-      document.getElementById('sf-titulo').textContent = '🏆 PARABÉNS! VOCÊS SÃO CAMPEÕES!';
-      document.getElementById('sf-desc').textContent = 'Vocês venceram todas as fases do Duelo de Prompts!';
+      document.getElementById('sf-titulo').textContent = '🏆 CAMPEÕES DA CYBER-ARENA!';
+      document.getElementById('sf-desc').textContent = 'Domínio total de Engenharia de Prompts em todas as fases!';
     } else if (duplaNoBanco.status === 'ELIMINADA') {
-      document.getElementById('sf-titulo').textContent = 'Fim de jogo para sua dupla';
-      document.getElementById('sf-desc').textContent = 'Vocês mandaram bem! Acompanhe as próximas fases no chaveamento ao vivo.';
+      document.getElementById('sf-titulo').textContent = 'SISTEMA ENCERRADO // FIM DE JOGO';
+      document.getElementById('sf-desc').textContent = 'Boa participação! Acompanhe os duelos restantes no chaveamento ao vivo.';
     } else {
-      document.getElementById('sf-titulo').textContent = '✅ Classificados para a próxima fase!';
-      document.getElementById('sf-desc').textContent = 'Aguardando a definição da dupla adversária na outra chave...';
+      document.getElementById('sf-titulo').textContent = '⚡ CLASSIFICADOS PARA A PRÓXIMA FASE!';
+      document.getElementById('sf-desc').textContent = 'Aguardando a definição da dupla adversária na chave paralela...';
     }
   }
 
@@ -559,22 +686,22 @@
     const wrap = document.getElementById('bracket-container');
     const partidas = STATE.partidas || [];
     if (!partidas.length) {
-      wrap.innerHTML = '<p class="muted">O chaveamento aparecerá aqui assim que o torneio iniciar.</p>';
+      wrap.innerHTML = '<p class="muted">Aguardando sorteio do chaveamento pelo professor.</p>';
       return;
     }
     const maxFase = Math.max(...partidas.map(p => Number(p.fase)));
     let html = '';
     for (let f = 1; f <= maxFase; f++) {
-      const tituloFase = f === maxFase ? '🏆 Final' : (f === maxFase - 1 ? 'Semifinal' : `Fase ${f}`);
+      const tituloFase = f === maxFase ? '🏆 FINAL' : (f === maxFase - 1 ? 'SEMIFINAL' : `FASE ${f}`);
       const lista = partidas.filter(p => Number(p.fase) === f);
       html += `<div class="bracket-col"><h3>${tituloFase}</h3>`;
       lista.forEach(m => {
         const winA = m.vencedor_id && m.vencedor_id === m.id_dupla_a ? 'winner' : '';
         const winB = m.vencedor_id && m.vencedor_id === m.id_dupla_b ? 'winner' : '';
-        const active = m.status === 'EM_ANDAMENTO' ? 'active' : '';
+        const cls = m.status === 'EM_ANDAMENTO' ? 'active' : (m.status === 'PRONTO' ? 'ready' : '');
         html += `
-          <div class="match-card ${active}">
-            <div class="muted" style="font-size:0.75rem; margin-bottom:4px;">${m.id_partida} • ${m.status}</div>
+          <div class="match-card ${cls}">
+            <div class="hud-sub" style="margin-bottom:6px;">${m.id_partida} // ${m.status}</div>
             <div class="match-row ${winA}"><span>${nomeDuplaPorId(m.id_dupla_a)}</span><span>${m.placar_a}</span></div>
             <div class="match-row ${winB}"><span>${nomeDuplaPorId(m.id_dupla_b)}</span><span>${m.placar_b}</span></div>
           </div>`;
@@ -587,23 +714,25 @@
   function renderProfessor() {
     document.getElementById('prof-codigo').textContent = STATE.sala.codigo_sala || '----';
     const duplas = STATE.duplas || [];
-    document.getElementById('prof-qtd-duplas').textContent = `${duplas.length} dupla(s) inscrita(s)`;
+    document.getElementById('prof-qtd-duplas').textContent = `${duplas.length} DUPLA(S) CONECTADA(S)`;
+
+    document.getElementById('btn-iniciar').disabled = (STATE.sala.status !== 'SORTEADO');
 
     document.getElementById('prof-lista-duplas').innerHTML = duplas.length
-      ? duplas.map(d => `<div class="list-item"><span><strong>${d.nome_dupla}</strong> — ${d.integrantes}</span><span class="badge b-blue">${d.status}</span></div>`).join('')
-      : '<p class="muted">Nenhuma dupla entrou ainda.</p>';
+      ? duplas.map(d => `<div class="list-item"><span><strong>${d.nome_dupla}</strong> — ${d.integrantes}</span><span class="badge b-cyan">${d.status}</span></div>`).join('')
+      : '<p class="muted">Nenhuma dupla conectada ainda.</p>';
 
     const ativas = (STATE.partidas || []).filter(p => p.status === 'EM_ANDAMENTO');
     document.getElementById('prof-partidas-ativas').innerHTML = ativas.length
-      ? '<h3 style="margin-bottom:8px;">Partidas em Andamento</h3>' + ativas.map(p => `
+      ? '<h3 style="font-family:Orbitron,sans-serif; color:var(--yellow); margin-bottom:10px; font-size:0.9rem;">PARTIDAS EM ANDAMENTO</h3>' + ativas.map(p => `
           <div class="list-item">
             <span><strong>${p.id_partida}</strong> (R${p.rodada_atual}/3): ${nomeDuplaPorId(p.id_dupla_a)} ${p.placar_a}x${p.placar_b} ${nomeDuplaPorId(p.id_dupla_b)}</span>
-            <button class="btn-danger btn-sm" onclick="profEncerrarRodada('${p.id_partida}')">Forçar Fim da Rodada</button>
+            <button class="btn-magenta btn-sm" onclick="profEncerrarRodada('${p.id_partida}')">Forçar Fim</button>
           </div>`).join('')
       : '';
   }
 
-  /* ==================== CRONÔMETRO SINCRONIZADO (5 MIN) ==================== */
+  /* ==================== CRONÔMETRO SINCRONIZADO ==================== */
   function atualizarRelogio() {
     const partida = getMinhaPartidaAtiva();
     if (!partida || !partida.inicio_rodada_ts) return;
@@ -624,10 +753,9 @@
     }
   }
 
-  // Inicialização
   sincronizar();
-  POLL_TIMER = setInterval(sincronizar, 4000);
-  CLOCK_TIMER = setInterval(atualizarRelogio, 1000);
+  setInterval(sincronizar, 4000);
+  setInterval(atualizarRelogio, 1000);
 </script>
 </body>
 </html>
