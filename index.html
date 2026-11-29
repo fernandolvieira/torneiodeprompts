@@ -135,6 +135,7 @@
       clip-path: var(--cut-sm);
     }
     textarea { min-height: 155px; resize: vertical; font-family: 'JetBrains Mono', monospace; font-size: 0.9rem; }
+    textarea:disabled { opacity: 0.5; cursor: not-allowed; }
     input:focus, select:focus, textarea:focus {
       outline: none; border-color: var(--yellow);
       box-shadow: 0 0 12px rgba(252, 238, 10, 0.25);
@@ -414,6 +415,7 @@
     STATE = newState;
     if (newState.server_now) SERVER_OFFSET_MS = newState.server_now - Date.now();
     renderTudo();
+    atualizarRelogio();
   }
 
   function trocarAba(aba) {
@@ -579,7 +581,7 @@
   function getMinhaPartidaAtiva() {
     if (!STATE || !MINHA_DUPLA) return null;
     return (STATE.partidas || []).find(p =>
-      p.status === 'EM_ANDAMENTO' &&
+      String(p.status).toUpperCase() === 'EM_ANDAMENTO' &&
       (p.id_dupla_a === MINHA_DUPLA.id_dupla || p.id_dupla_b === MINHA_DUPLA.id_dupla)
     ) || null;
   }
@@ -587,7 +589,7 @@
   function getMinhaPartidaPronta() {
     if (!STATE || !MINHA_DUPLA) return null;
     return (STATE.partidas || []).find(p =>
-      p.status === 'PRONTO' &&
+      String(p.status).toUpperCase() === 'PRONTO' &&
       (p.id_dupla_a === MINHA_DUPLA.id_dupla || p.id_dupla_b === MINHA_DUPLA.id_dupla)
     ) || null;
   }
@@ -757,9 +759,28 @@
   /* ==================== CRONÔMETRO SINCRONIZADO ==================== */
   function atualizarRelogio() {
     const partida = getMinhaPartidaAtiva();
-    if (!partida || !partida.inicio_rodada_ts) return;
+    if (!partida) return;
+
+    const chaveRodada = `${partida.id_partida}_R${partida.rodada_atual}`;
+    let inicioTs = Number(partida.inicio_rodada_ts);
+
+    if (!inicioTs || isNaN(inicioTs)) {
+      const parsedDate = Date.parse(partida.inicio_rodada_ts);
+      if (!isNaN(parsedDate)) {
+        inicioTs = parsedDate;
+      } else {
+        const localKey = 'dp_start_' + chaveRodada;
+        inicioTs = Number(localStorage.getItem(localKey));
+        if (!inicioTs) {
+          inicioTs = Date.now() + SERVER_OFFSET_MS;
+          localStorage.setItem(localKey, String(inicioTs));
+        }
+      }
+    }
+
+    const duracaoMs = Number(STATE.tempo_rodada_ms) || 300000;
     const agoraServidor = Date.now() + SERVER_OFFSET_MS;
-    const restanteMs = Math.max(0, (Number(partida.inicio_rodada_ts) + (STATE.tempo_rodada_ms || 300000)) - agoraServidor);
+    const restanteMs = Math.max(0, (inicioTs + duracaoMs) - agoraServidor);
     const segs = Math.ceil(restanteMs / 1000);
     const mm = String(Math.floor(segs / 60)).padStart(2, '0');
     const ss = String(segs % 60).padStart(2, '0');
@@ -768,10 +789,26 @@
     el.textContent = `${mm}:${ss}`;
     el.classList.toggle('urgent', segs <= 45);
 
-    const chaveTimeout = `${partida.id_partida}_R${partida.rodada_atual}`;
-    if (restanteMs === 0 && !TIMEOUT_DISPARADO[chaveTimeout]) {
-      TIMEOUT_DISPARADO[chaveTimeout] = true;
-      apiCall({ action: 'encerrarRodadaTimeout', idPartida: partida.id_partida });
+    const btnEnviar = document.getElementById('btn-enviar-prompt');
+    const txtPrompt = document.getElementById('ar-prompt');
+
+    if (restanteMs === 0) {
+      if (btnEnviar) {
+        btnEnviar.disabled = true;
+        btnEnviar.textContent = '⏱️ Tempo Esgotado';
+      }
+      if (txtPrompt) txtPrompt.disabled = true;
+
+      if (!TIMEOUT_DISPARADO[chaveRodada]) {
+        TIMEOUT_DISPARADO[chaveRodada] = true;
+        apiCall({ action: 'encerrarRodadaTimeout', idPartida: partida.id_partida });
+      }
+    } else {
+      if (txtPrompt) txtPrompt.disabled = false;
+      if (btnEnviar && btnEnviar.textContent === '⏱️ Tempo Esgotado') {
+        btnEnviar.disabled = false;
+        btnEnviar.textContent = '🚀 Transmitir Prompt';
+      }
     }
   }
 
